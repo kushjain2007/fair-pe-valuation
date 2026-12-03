@@ -31,8 +31,6 @@ NIFTY50_TICKER = "^NSEI"
 PAUSE_SECONDS = 2
 RETRY_WAITS = [5, 20, 60]
 
-# Trial sample from the data check
-SAMPLE_SIZE = 25
 RANDOM_SEED = 42
 
 # Timing: annual results are assumed public this many days after the year ends
@@ -84,13 +82,11 @@ PE_FLOOR = PE_MIN  # fair P/E below this is raised to it (a P/E cannot be negati
 
 # Backtest
 HORIZONS_MONTHS = [3, 6, 12]
-DEFAULT_HORIZON_MONTHS = 12
 GAP_THRESHOLDS = [0.10, 0.20, 0.30, 0.40, 0.50]
 DEFAULT_GAP_THRESHOLD = 0.30
 START_VALUE = 100
 RISK_FREE_RATE = 0.06  # assumption: annual risk-free rate, change as needed
 TRADING_DAYS_PER_YEAR = 252
-RANDOM_PORTFOLIO_DRAWS = 200
 
 # Signals
 TOP_FRACTION = 0.20  # the main rule buys the top 20% of valuation gaps in each year

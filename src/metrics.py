@@ -24,9 +24,7 @@ def main_horizon(year):
     return 12 if year < 2026 else 3
 
 
-# ---------------------------------------------------------------------------
-# 1. Performance of the daily equity curves
-# ---------------------------------------------------------------------------
+# Performance of the daily equity curves
 
 def curve_metrics(values):
     """Metrics for one equity curve (a Series indexed by date)."""
@@ -70,9 +68,7 @@ def save_performance(all_metrics, win_rates):
     return side_by_side
 
 
-# ---------------------------------------------------------------------------
 # Per-stock returns over the backtest periods (entry to next entry)
-# ---------------------------------------------------------------------------
 
 def period_returns(signals, price_table, periods):
     """One row per stock and signal year with the return from entry Close to period end Close."""
@@ -89,23 +85,20 @@ def period_returns(signals, price_table, periods):
 
 def win_rate_table(stock_returns):
     """Share of stocks with a positive return in each period, per strategy."""
-    rows, print_rows = [], []
+    per_year = []
     for year, group in stock_returns.groupby("Signal_Year"):
         row = {"Signal_Year": year}
         for strategy in STOCK_STRATEGIES:
             picked = group if strategy == "All_stocks" else group[group[strategy] == 1]
             row[strategy] = (picked["Period_Return"] > 0).mean() * 100
-        print_rows.append(row)
-    table = pd.DataFrame(print_rows)
-    overall = {s: table[s].mean() for s in STOCK_STRATEGIES}
-    # average of the per-period win rates, saved with the performance table
-    rows = [{"Strategy": s, "Win rate % (avg of periods)": overall[s]} for s in STOCK_STRATEGIES]
-    return table, pd.DataFrame(rows)
+        per_year.append(row)
+    table = pd.DataFrame(per_year)
+    # the saved summary is the average of the per-period win rates
+    summary = [{"Strategy": s, "Win rate % (avg of periods)": table[s].mean()} for s in STOCK_STRATEGIES]
+    return table, pd.DataFrame(summary)
 
 
-# ---------------------------------------------------------------------------
-# 2-3. Thresholds and holding periods
-# ---------------------------------------------------------------------------
+# Thresholds and holding periods
 
 def threshold_table(signals):
     rows = []
@@ -136,9 +129,7 @@ def holding_period_table(signals):
     return pd.DataFrame(rows)
 
 
-# ---------------------------------------------------------------------------
-# 4. Random portfolios
-# ---------------------------------------------------------------------------
+# Random portfolios
 
 def random_portfolio_check(signals):
     rng = np.random.default_rng(METRICS_SEED)
@@ -162,9 +153,7 @@ def random_portfolio_check(signals):
     return pd.DataFrame(rows), draws_by_key
 
 
-# ---------------------------------------------------------------------------
-# 5. Noise checks
-# ---------------------------------------------------------------------------
+# Noise checks
 
 def noise_table(signals):
     rows = []
@@ -182,9 +171,7 @@ def noise_table(signals):
     return pd.DataFrame(rows)
 
 
-# ---------------------------------------------------------------------------
-# 6. Sector concentration
-# ---------------------------------------------------------------------------
+# Sector concentration
 
 def sector_table(signals):
     rows = []
@@ -198,9 +185,7 @@ def sector_table(signals):
     return pd.DataFrame(rows)
 
 
-# ---------------------------------------------------------------------------
-# 7. Plots and best / worst picks
-# ---------------------------------------------------------------------------
+# Plots and best / worst picks
 
 def plot_thresholds(table):
     years = sorted(table["Signal_Year"].unique())
@@ -253,8 +238,6 @@ def best_and_worst(stock_returns):
     plt.close(fig)
     return picks
 
-
-# ---------------------------------------------------------------------------
 
 def show(title, table, digits=1):
     print(f"\n{title}")
@@ -319,7 +302,6 @@ def main():
 
 
 def print_verdict(random_table, noise, sector_rows):
-    main_rows = random_table[random_table["Horizon"].isin(["12m", "3m"])]
     beats = int((noise["p-value"] < 0.05).sum())
     trimmed = ", ".join(f"{v:.1f}%" for v in noise[f"Avg without best {TRIM_BEST_STOCKS} %"])
     full = ", ".join(f"{v:.1f}%" for v in noise["Top20 avg %"])

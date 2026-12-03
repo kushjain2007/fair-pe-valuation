@@ -1,7 +1,6 @@
 """Clean the raw Yahoo data and build the company-year panel with fundamental features."""
 
 import json
-import re
 
 import matplotlib
 matplotlib.use("Agg")
@@ -47,7 +46,7 @@ def read_prices(ticker):
     return prices.drop(columns="Date")
 
 
-# ---------- 1. Universe ----------
+# Universe
 
 def choose_universe():
     """Return the companies to use, plus a table of everything removed and why."""
@@ -78,7 +77,7 @@ def choose_universe():
     return companies.reset_index(drop=True), removed
 
 
-# ---------- 2-3. Fiscal years, signal dates, EPS ----------
+# Fiscal years, signal dates, EPS
 
 def read_statements(ticker):
     """One row per fiscal year end with the statement items we need."""
@@ -202,7 +201,7 @@ def validate_against_yahoo(all_years):
     return check
 
 
-# ---------- 6. P/E cleaning ----------
+# P/E cleaning
 
 def clean_pe(panel):
     """Drop rows without a usable P/E and print how many each rule removes."""
@@ -222,7 +221,7 @@ def clean_pe(panel):
     return panel[keep].copy()
 
 
-# ---------- 7-8. Features ----------
+# Features
 
 def safe_ratio(top, bottom):
     return (top / bottom).where(bottom != 0).replace([np.inf, -np.inf], np.nan)
@@ -296,7 +295,7 @@ def check_no_price_features(feature_columns):
     assert "current_price" not in feature_columns and "current_pe" not in feature_columns
 
 
-# ---------- Main ----------
+# Plots and main
 
 def make_plots(panel, feature_columns):
     PLOTS_DIR.mkdir(parents=True, exist_ok=True)

@@ -118,7 +118,7 @@ def print_preview(data):
 
 
 def build_signals():
-    predictions = pd.read_csv(PREDICTIONS_FILE).rename(columns={"Date": "Date"})
+    predictions = pd.read_csv(PREDICTIONS_FILE)
     price_by_ticker = {ticker: load_close_prices(ticker) for ticker in predictions["Ticker"].unique()}
     nifty_prices = load_close_prices(NIFTY50_TICKER)
     print(f"Prices run until {nifty_prices.index[-1].date()}")
@@ -137,9 +137,7 @@ def build_signals():
 
 
 
-# ---------------------------------------------------------------------------
 # Stage 7: portfolio simulation
-# ---------------------------------------------------------------------------
 
 def get_periods(signal_dates, trading_days):
     """One period per signal date: entry = trading day after the signal, end = next entry."""

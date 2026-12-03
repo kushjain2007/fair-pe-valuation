@@ -16,11 +16,6 @@ __pycache__/
 # macOS
 .DS_Store
 
-# Local notes and assistant config
-CLAUDE.md
-.claude/
-learning_notes/
-
 # Large data files (keep the .gitkeep placeholders)
 data/raw/*
 data/processed/*
