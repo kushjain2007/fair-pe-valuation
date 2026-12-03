@@ -95,3 +95,11 @@ RANDOM_PORTFOLIO_DRAWS = 200
 # Signals
 TOP_FRACTION = 0.20  # the main rule buys the top 20% of valuation gaps in each year
 FUTURE_PRICE_MAX_WAIT_DAYS = 7  # the future price must be within this many days after the target date
+
+# Portfolio simulation
+EXECUTION_LAG = 1  # buy at the Close this many trading days after the signal date
+TRANSACTION_COST = 0.005  # rough assumption: 0.5% round trip on the whole portfolio at each rebalance
+DAILY_VALUES_FILE = RESULTS_DIR / "daily_values.csv"
+EQUITY_CURVE_PLOT = PLOTS_DIR / "equity_curves.png"
+DRAWDOWN_PLOT = PLOTS_DIR / "drawdown_top20_vs_nifty.png"
+STOCK_STRATEGIES = ["Signal_top20", "Signal_lowPE20", "Signal_30", "All_stocks"]
