@@ -6,7 +6,8 @@ from datetime import date
 
 import pandas as pd
 
-from download_data import SAMPLE_DIR, NIFTY50_TICKER, load_company_list, safe_folder_name
+from config import NIFTY50_TICKER, SAMPLE_DIR
+from download_data import load_company_list, safe_folder_name
 
 # Field we want -> rows that can supply it, and which statement they live in
 FIELDS = {

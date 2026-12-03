@@ -1,26 +1,21 @@
 """Download the Nifty 500 company list and raw price and fundamentals data from Yahoo Finance."""
 
 import json
+import shutil
 import ssl
 import time
 import urllib.request
 from datetime import date
-from pathlib import Path
 
 import certifi
-import numpy as np
 import pandas as pd
 import yfinance as yf
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-RAW_DIR = PROJECT_ROOT / "data" / "raw"
-SAMPLE_DIR = RAW_DIR / "sample"
-NIFTY500_FILE = RAW_DIR / "nifty500_list.csv"
+from config import (
+    FAILED_TICKERS_FILE, NIFTY50_TICKER, NIFTY500_FILE, NIFTY500_URLS, PAUSE_SECONDS,
+    PRICE_START, RAW_DIR, RETRY_WAITS, SAMPLE_DIR, STOCKS_DIR,
+)
 
-NIFTY500_URLS = [
-    "https://niftyindices.com/IndexConstituent/ind_nifty500list.csv",
-    "https://nsearchives.nseindia.com/content/indices/ind_nifty500list.csv",
-]
 BROWSER_HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
@@ -28,10 +23,7 @@ BROWSER_HEADERS = {
     ),
     "Accept": "text/csv,*/*",
 }
-
-PRICE_START = "2015-01-01"
-NIFTY50_TICKER = "^NSEI"
-PAUSE_SECONDS = 2
+PROGRESS_EVERY = 25
 
 
 def download_nifty500_list(force=False):
@@ -71,39 +63,15 @@ def load_company_list():
     return companies
 
 
-def pick_sample(companies, sample_size=25, seed=42):
-    """Pick a random sample that covers as many sectors as possible.
-
-    One company is drawn from each sector in random order, then the rest
-    are drawn at random from the remaining companies.
-    """
-    rng = np.random.default_rng(seed)
-    sectors = companies["Industry"].unique()
-    sectors = sectors[rng.permutation(len(sectors))]
-
-    chosen = []
-    for sector in sectors[:sample_size]:
-        sector_rows = companies.index[companies["Industry"] == sector]
-        chosen.append(rng.choice(sector_rows))
-
-    still_needed = sample_size - len(chosen)
-    if still_needed > 0:
-        remaining = companies.index.difference(chosen)
-        chosen.extend(rng.choice(remaining, size=still_needed, replace=False))
-
-    return companies.loc[sorted(chosen)].reset_index(drop=True)
-
-
-def with_retry(task, attempts=3, wait_seconds=5):
-    """Run a download task, trying again a few times if it fails."""
-    for attempt in range(1, attempts + 1):
+def with_retry(task):
+    """Run a download task; on failure retry up to 3 times, waiting longer each time."""
+    for wait_seconds in RETRY_WAITS:
         try:
             return task()
         except Exception as error:
-            if attempt == attempts:
-                raise
-            print(f"    attempt {attempt} failed ({error}), retrying in {wait_seconds}s")
+            print(f"    failed ({error}), retrying in {wait_seconds}s")
             time.sleep(wait_seconds)
+    return task()
 
 
 def safe_folder_name(ticker):
@@ -132,6 +100,13 @@ def download_prices(ticker, folder, end_date=None):
     return "downloaded"
 
 
+def require_rows(table, name):
+    """Yahoo sometimes returns an empty table instead of an error, so treat that as a failure."""
+    if table is None or table.empty:
+        raise ValueError(f"empty {name}")
+    return table
+
+
 def download_fundamentals(ticker, folder):
     """Save the annual income statement, balance sheet, share count history and basic info."""
     done_marker = folder / "info.json"
@@ -141,8 +116,8 @@ def download_fundamentals(ticker, folder):
     stock = yf.Ticker(ticker)
     folder.mkdir(parents=True, exist_ok=True)
 
-    income = with_retry(lambda: stock.income_stmt)
-    balance = with_retry(lambda: stock.balance_sheet)
+    income = with_retry(lambda: require_rows(stock.income_stmt, "income statement"))
+    balance = with_retry(lambda: require_rows(stock.balance_sheet, "balance sheet"))
     income.to_csv(folder / "income_statement.csv")
     balance.to_csv(folder / "balance_sheet.csv")
 
@@ -165,57 +140,85 @@ def download_fundamentals(ticker, folder):
     return "downloaded"
 
 
-def download_sample(sample):
-    """Download prices and fundamentals for each sampled company plus the Nifty 50 index."""
-    SAMPLE_DIR.mkdir(parents=True, exist_ok=True)
-    sample.to_csv(SAMPLE_DIR / "sample_companies.csv", index=False)
+def reuse_sample_data(ticker):
+    """Copy a company already downloaded for the sample, so it is not fetched again."""
+    sample_folder = SAMPLE_DIR / safe_folder_name(ticker)
+    stock_folder = STOCKS_DIR / safe_folder_name(ticker)
+    if (sample_folder / "info.json").exists() and not stock_folder.exists():
+        shutil.copytree(sample_folder, stock_folder)
 
+
+def save_failures(failed):
+    FAILED_TICKERS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(failed, columns=["ticker", "part", "reason"]).to_csv(
+        FAILED_TICKERS_FILE, index=False
+    )
+
+
+def download_all(companies):
+    """Download the index and every company, skipping whatever is already saved."""
+    STOCKS_DIR.mkdir(parents=True, exist_ok=True)
     failed = []
+    downloaded = 0
 
     print(f"Nifty 50 index ({NIFTY50_TICKER})")
+    reuse_sample_data(NIFTY50_TICKER)
     try:
-        status = download_prices(NIFTY50_TICKER, SAMPLE_DIR / safe_folder_name(NIFTY50_TICKER))
-        print(f"    prices: {status}")
+        download_prices(NIFTY50_TICKER, STOCKS_DIR / safe_folder_name(NIFTY50_TICKER))
     except Exception as error:
         print(f"    FAILED: {error}")
         failed.append((NIFTY50_TICKER, "prices", str(error)))
 
-    for row in sample.itertuples():
-        ticker = row.yahoo_ticker
-        folder = SAMPLE_DIR / safe_folder_name(ticker)
-        print(f"{ticker} ({row.Industry})")
-        made_request = False
+    total = len(companies)
+    try:
+        for number, row in enumerate(companies.itertuples(), start=1):
+            ticker = row.yahoo_ticker
+            reuse_sample_data(ticker)
+            folder = STOCKS_DIR / safe_folder_name(ticker)
+            made_request = False
+            company_ok = True
 
-        for part, task in [("prices", download_prices), ("fundamentals", download_fundamentals)]:
-            try:
-                status = task(ticker, folder)
-                made_request = made_request or status == "downloaded"
-                print(f"    {part}: {status}")
-            except Exception as error:
-                made_request = True
-                print(f"    {part} FAILED: {error}")
-                failed.append((ticker, part, str(error)))
+            for part, task in [("prices", download_prices), ("fundamentals", download_fundamentals)]:
+                try:
+                    made_request = (task(ticker, folder) == "downloaded") or made_request
+                except Exception as error:
+                    made_request = True
+                    company_ok = False
+                    print(f"{ticker} {part} FAILED: {error}")
+                    failed.append((ticker, part, str(error)))
 
-        if made_request:
-            time.sleep(PAUSE_SECONDS)
+            if made_request:
+                downloaded += company_ok
+                time.sleep(PAUSE_SECONDS)
+            if number % PROGRESS_EVERY == 0 or number == total:
+                print(f"[{number}/{total}] done so far, {len(failed)} failures")
+    finally:
+        # Written even if the run is interrupted, so the log is never stale
+        save_failures(failed)
 
-    return failed
+    return downloaded, failed
 
 
 def main():
+    started = time.time()
     download_nifty500_list()
     companies = load_company_list()
-    print(f"Nifty 500 list: {len(companies)} companies, {companies['Industry'].nunique()} sectors\n")
+    print(f"Nifty 500 list: {len(companies)} companies\n")
 
-    sample = pick_sample(companies)
-    failed = download_sample(sample)
+    downloaded, failed = download_all(companies)
 
-    print("\nFailed downloads:")
-    if failed:
-        for ticker, part, reason in failed:
-            print(f"  {ticker:15} {part:12} {reason}")
-    else:
-        print("  none")
+    failed_companies = len({ticker for ticker, _, _ in failed})
+    saved = sum(
+        1 for ticker in companies["yahoo_ticker"]
+        if (STOCKS_DIR / safe_folder_name(ticker) / "info.json").exists()
+    )
+    minutes = (time.time() - started) / 60
+    print("\nSummary")
+    print(f"  companies in list:        {len(companies)}")
+    print(f"  fully saved in total:     {saved}")
+    print(f"  newly downloaded now:     {downloaded}")
+    print(f"  failed (see {FAILED_TICKERS_FILE.name}): {failed_companies}")
+    print(f"  time taken:               {minutes:.1f} minutes")
 
 
 if __name__ == "__main__":
