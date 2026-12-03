@@ -88,7 +88,7 @@ DEFAULT_HORIZON_MONTHS = 12
 GAP_THRESHOLDS = [0.10, 0.20, 0.30, 0.40, 0.50]
 DEFAULT_GAP_THRESHOLD = 0.30
 START_VALUE = 100
-RISK_FREE_RATE = 0.065  # rough Indian T-bill yield, per year
+RISK_FREE_RATE = 0.06  # assumption: annual risk-free rate, change as needed
 TRADING_DAYS_PER_YEAR = 252
 RANDOM_PORTFOLIO_DRAWS = 200
 
@@ -103,3 +103,13 @@ DAILY_VALUES_FILE = RESULTS_DIR / "daily_values.csv"
 EQUITY_CURVE_PLOT = PLOTS_DIR / "equity_curves.png"
 DRAWDOWN_PLOT = PLOTS_DIR / "drawdown_top20_vs_nifty.png"
 STOCK_STRATEGIES = ["Signal_top20", "Signal_lowPE20", "Signal_30", "All_stocks"]
+
+# Metrics and robustness
+N_RANDOM_PORTFOLIOS = 1000
+METRICS_SEED = 42
+PERFORMANCE_ALL_FILE = RESULTS_DIR / "performance_all.csv"
+BEST_WORST_FILE = RESULTS_DIR / "best_worst_picks.csv"
+THRESHOLD_PLOT = PLOTS_DIR / "threshold_robustness.png"
+RANDOM_PORTFOLIO_PLOT = PLOTS_DIR / "random_portfolios.png"
+BEST_WORST_PLOT = PLOTS_DIR / "best_worst_picks.png"
+TRIM_BEST_STOCKS = 5

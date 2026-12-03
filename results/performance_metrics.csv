@@ -1,0 +1,21 @@
+Costs,Metric,Strategy,Nifty
+no costs,Years covered,2.42,2.42
+no costs,Total return %,17.879,6.409
+no costs,CAGR %,7.032,2.6
+no costs,Volatility %,19.384,13.353
+no costs,Sharpe (rf 6%),0.145,-0.187
+no costs,Sharpe (rf 0%),0.454,0.262
+no costs,Max drawdown %,-23.091,-15.767
+no costs,Mean daily return %,0.035,0.014
+no costs,Median daily return %,0.122,0.004
+no costs,Win rate % (avg of periods),48.162,
+0.5% costs,Years covered,2.42,2.42
+0.5% costs,Total return %,16.119,5.877
+0.5% costs,CAGR %,6.369,2.388
+0.5% costs,Volatility %,19.396,13.357
+0.5% costs,Sharpe (rf 6%),0.112,-0.203
+0.5% costs,Sharpe (rf 0%),0.421,0.247
+0.5% costs,Max drawdown %,-23.091,-15.767
+0.5% costs,Mean daily return %,0.032,0.013
+0.5% costs,Median daily return %,0.122,0.004
+0.5% costs,Win rate % (avg of periods),48.162,

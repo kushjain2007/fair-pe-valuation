@@ -1,0 +1,21 @@
+Group,Signal_Year,Company,Sector,Valuation_Gap,Period_Return,Period_complete
+Best 10,2025,Kirloskar Oil Eng Ltd.,Capital Goods,1.5221,1.7597,True
+Best 10,2024,Deepak Fertilisers & Petrochemicals Corp. Ltd.,Chemicals,2.4615,1.4371,True
+Best 10,2025,Belrise Industries Ltd.,Automobile and Auto Components,1.2147,1.2854,True
+Best 10,2024,Authum Investment & Infrastructure Ltd.,Financial Services,1.7921,1.1575,True
+Best 10,2024,Sarda Energy and Minerals Ltd.,Metals & Mining,2.1901,0.8825,True
+Best 10,2024,LT Foods Ltd.,Fast Moving Consumer Goods,2.1713,0.8069,True
+Best 10,2025,National Aluminium Co. Ltd.,Metals & Mining,5.6903,0.7848,True
+Best 10,2024,JM Financial Ltd.,Financial Services,1.9578,0.7539,True
+Best 10,2026,PVR INOX Ltd.,Media Entertainment & Publication,1.4046,0.7365,False
+Best 10,2025,SPR Auto Technologies Ltd.,Automobile and Auto Components,1.6284,0.7097,True
+Worst 10,2025,Reliance Power Ltd.,Power,2.8086,-0.6433,True
+Worst 10,2025,Tata Motors Passenger Vehicles Ltd.,Automobile and Auto Components,2.2998,-0.4849,True
+Worst 10,2025,Vedanta Ltd.,Metals & Mining,1.4102,-0.3974,True
+Worst 10,2024,IndusInd Bank Ltd.,Financial Services,1.0131,-0.385,True
+Worst 10,2025,NCC Ltd.,Construction,1.7629,-0.3655,True
+Worst 10,2025,E.I.D. Parry (India) Ltd.,Fast Moving Consumer Goods,1.1934,-0.3562,True
+Worst 10,2026,Zee Entertainment Enterprises Ltd.,Media Entertainment & Publication,1.4094,-0.3534,False
+Worst 10,2026,Aptus Value Housing Finance India Ltd.,Financial Services,1.5605,-0.349,False
+Worst 10,2025,Birlasoft Ltd.,Information Technology,1.2917,-0.3467,True
+Worst 10,2024,Mangalore Refinery & Petrochemicals Ltd.,Oil Gas & Consumable Fuels,1.9192,-0.334,True
