@@ -91,3 +91,7 @@ START_VALUE = 100
 RISK_FREE_RATE = 0.065  # rough Indian T-bill yield, per year
 TRADING_DAYS_PER_YEAR = 252
 RANDOM_PORTFOLIO_DRAWS = 200
+
+# Signals
+TOP_FRACTION = 0.20  # the main rule buys the top 20% of valuation gaps in each year
+FUTURE_PRICE_MAX_WAIT_DAYS = 7  # the future price must be within this many days after the target date
