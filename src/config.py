@@ -37,7 +37,8 @@ RANDOM_SEED = 42
 
 # Timing: annual results are assumed public this many days after the year ends
 RESULTS_LAG_DAYS = 90
-FISCAL_YEAR_END_MONTH = 3  # keep only companies whose year ends in March
+FISCAL_YEAR_END_MONTH = 3  # keep only fiscal years that end in March
+MAX_PRICE_GAP_DAYS = 5  # the signal-date price may be at most this many days old
 
 # Universe filters
 EXCLUDED_SERIES = ["RR", "IV"]  # NSE series codes for REITs and InvITs
@@ -47,6 +48,17 @@ FINANCIAL_SECTOR = "Financial Services"
 # P/E cleaning: keep 1 <= P/E <= 150
 PE_MIN = 1
 PE_MAX = 150
+
+# Validation: flag companies whose computed P/E differs from Yahoo's by more than this
+PE_CHECK_TOLERANCE = 0.15
+PE_CHECK_FILE = RESULTS_DIR / "pe_check.csv"
+
+# Features
+INTEREST_COVERAGE_CAP = 100  # companies with no interest cost are set to this cap
+# Names or name parts that must never appear in the feature list (they contain the price)
+FORBIDDEN_FEATURE_WORDS = ["price", "market", "yield", "dividend", "pe_", "p_e", "pb", "book"]
+CORRELATION_PLOT = PLOTS_DIR / "feature_correlation.png"
+PE_HISTOGRAM_PLOT = PLOTS_DIR / "pe_histogram.png"
 
 # Features are clipped to these cross-sectional percentiles on each signal date
 WINSOR_LOWER = 0.01
