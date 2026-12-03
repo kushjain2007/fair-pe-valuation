@@ -22,9 +22,7 @@ CLAUDE.md
 learning_notes/
 
 # Large data files (keep the .gitkeep placeholders)
-data/raw/*.csv
-data/raw/*.parquet
-data/processed/*.csv
-data/processed/*.parquet
+data/raw/*
+data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
