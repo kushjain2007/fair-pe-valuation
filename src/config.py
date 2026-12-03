@@ -68,11 +68,19 @@ WINSOR_UPPER = 0.99
 CROSS_FIT_FOLDS = 5
 FOREST_PARAMS = {
     "n_estimators": 300,
+    "max_depth": 6,
     "min_samples_leaf": 5,
     "max_features": 0.5,
     "random_state": RANDOM_SEED,
     "n_jobs": -1,
 }
+
+# Model outputs
+ACTUAL_VS_FAIR_PLOT = PLOTS_DIR / "actual_vs_fair_pe.png"
+GAP_HISTOGRAM_PLOT = PLOTS_DIR / "valuation_gap_histogram.png"
+FEATURE_IMPORTANCE_PLOT = PLOTS_DIR / "model_feature_importance.png"
+OVERFIT_R2_GAP = 0.3  # warn if train R2 beats test R2 by more than this
+PE_FLOOR = PE_MIN  # fair P/E below this is raised to it (a P/E cannot be negative)
 
 # Backtest
 HORIZONS_MONTHS = [3, 6, 12]

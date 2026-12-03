@@ -29,3 +29,5 @@ data/processed/*
 
 # Download log
 results/download_log.txt
+results/pe_check.csv
+results/pe_check_differences.csv
